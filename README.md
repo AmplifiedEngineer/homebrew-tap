@@ -9,6 +9,7 @@ Homebrew tap for the [amplifiedengineer/playbook](https://github.com/amplifieden
 | `playbook` | `brew install amplifiedengineer/tap/playbook` | The Claude Code plugin toolkit and its binary. It links `pbtop` to `playbook`. |
 | `pbtop` | `brew install amplifiedengineer/tap/pbtop` | The token and cost dashboard, for a machine without `playbook`. |
 | `helios` | `brew install amplifiedengineer/tap/helios` | The Helios terminal client. |
+| `aetop` | `brew install amplifiedengineer/tap/aetop` | Terminal dashboard of Claude Code and Codex use. |
 
 ## Install
 
