@@ -4,9 +4,9 @@
 # The formula name picks the release asset suffix and the default source:
 #   playbook            amplifiedengineer/playbook, tags vX.Y.Z       raw binary
 #   pbtop               amplifiedengineer/playbook, tags vX.Y.Z       .tar.gz holding pbtop alone
-#   helios              amplifiedengineer/helios, tags vX.Y.Z         .tar.gz holding helios alone
+#   aetop               amplifiedengineer/aetop, tags vX.Y.Z          .tar.gz holding aetop alone
 # Since playbook 0.34.0 one v release ships every tool.
-# Helios has its own releases. Its asset is helios-<version>-<target>.tar.gz.
+# aetop has its own releases. Its asset is aetop-<version>-<target>.tar.gz.
 # The playbook formula also installs pbdoc and pbsync, from the release's
 # pbdoc-<version>-<target>.tar.gz and pbsync-<version>-<target>.tar.gz archives,
 # as one resource each per target next to the playbook binary. A release with
@@ -35,10 +35,10 @@ case "$name" in
     conflicts="playbook"
     desc="Terminal dashboard of Claude Code token use and cost"
     ;;
-  helios)
-    repo="helios"; prefix="v"; suffix=".tar.gz"
-    class_name="Helios"; alias_bin=""
-    desc="Terminal UI for your pull requests across GitHub accounts and hosts"
+  aetop)
+    repo="aetop"; prefix="v"; suffix=".tar.gz"
+    class_name="Aetop"; alias_bin=""
+    desc="Terminal dashboard of Claude Code and Codex token use and cost"
     ;;
   *)
     echo "::error::no release mapping for formula '${name}'" >&2

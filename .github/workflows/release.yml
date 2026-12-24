@@ -25,9 +25,9 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        # helios follows its own releases and is never part of a playbook
+        # aetop follows its own releases and is never part of a playbook
         # release pull request, so it takes the bump branch path below.
-        formula: [playbook, pbtop, helios]
+        formula: [playbook, pbtop, aetop]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
