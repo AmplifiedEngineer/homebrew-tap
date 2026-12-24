@@ -58,7 +58,10 @@ MARKETPLACE="amplifiedengineer/marketplace"
 # Remove LEGACY_PLUGIN_ID and its caveats line when the bump reaches 0.42.0,
 # the next minor release after 0.41.0.
 LEGACY_PLUGIN_ID="playbook-hooks@pragmatic-engineer"
-targets=(aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
+targets=(aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
+# Brew readall needs a url for an Intel Mac too, so the macOS block repeats the
+# arm url under on_intel. depends_on arch: :arm64 refuses the install first.
+MACOS_URL_LINES=2
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "::error::refusing unexpected version '${version}'" >&2
@@ -111,11 +114,15 @@ write_template() {
     printf '  livecheck do\n    url :stable\n    strategy :github_releases\n    regex(/^%sv(\\d+(?:\\.\\d+)+)$/i)\n  end\n' "${prefix%v}"
     local os t_arm t_x
     for os in macos linux; do
-      if [[ "$os" = macos ]]; then t_arm=aarch64-apple-darwin; t_x=x86_64-apple-darwin
+      if [[ "$os" = macos ]]; then t_arm=aarch64-apple-darwin; t_x=aarch64-apple-darwin
       else t_arm=aarch64-unknown-linux-musl; t_x=x86_64-unknown-linux-musl; fi
-      printf '\n  on_%s do\n    if Hardware::CPU.arm?\n' "$os"
+      if [[ "$os" = macos ]]; then
+        printf '\n  on_macos do\n    depends_on arch: :arm64\n\n    on_arm do\n'
+      else
+        printf '\n  on_%s do\n    if Hardware::CPU.arm?\n' "$os"
+      fi
       printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_arm" "$suffix" "$zero"
-      printf '    else\n'
+      if [[ "$os" = macos ]]; then printf '    end\n\n    on_intel do\n'; else printf '    else\n'; fi
       printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_x" "$suffix" "$zero"
       printf '    end\n  end\n'
     done
@@ -268,8 +275,9 @@ NOTES_LINE="      Release notes: https://github.com/amplifiedengineer/${repo}/re
 mv "${tmp}.new" "$tmp"
 
 rewritten="$(grep -c "/download/${tag}/${name}-${version}-" "$tmp" || true)"
-if [[ "$rewritten" -ne ${#targets[@]} ]]; then
-  echo "::error::expected ${#targets[@]} url lines for ${tag} after the rewrite, found ${rewritten}. The formula layout changed. Refusing to write." >&2
+expected_urls=$((${#targets[@]} + MACOS_URL_LINES - 1))
+if [[ "$rewritten" -ne "$expected_urls" ]]; then
+  echo "::error::expected ${expected_urls} url lines for ${tag} after the rewrite, found ${rewritten}. The formula layout changed. Refusing to write." >&2
   exit 1
 fi
 
@@ -304,8 +312,8 @@ if [[ -n "${pbdoc_shas[0]:-}" || -n "${pbsync_shas[0]:-}" ]]; then
     if [[ "$tool" = pbdoc ]]; then want="$has_pbdoc"; else want="$has_pbsync"; fi
     [[ "$want" -eq 1 ]] || continue
     tool_count="$(grep -c "/download/${tag}/${tool}-${version}-" "$tmp" || true)"
-    if [[ "$tool_count" -ne ${#targets[@]} ]] || ! grep -qxF "      bin.install \"${tool}\"" "$tmp"; then
-      echo "::error::expected ${#targets[@]} ${tool} resources and an install step for ${tag}, found ${tool_count}. The formula layout changed. Refusing to write." >&2
+    if [[ "$tool_count" -ne "$expected_urls" ]] || ! grep -qxF "      bin.install \"${tool}\"" "$tmp"; then
+      echo "::error::expected ${expected_urls} ${tool} resources and an install step for ${tag}, found ${tool_count}. The formula layout changed. Refusing to write." >&2
       exit 1
     fi
   done

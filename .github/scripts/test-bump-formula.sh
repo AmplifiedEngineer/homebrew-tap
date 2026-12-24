@@ -25,7 +25,7 @@ release() {
   local dir="$work/rel-$1" t
   rm -rf "$dir"
   mkdir -p "$dir"
-  for t in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
+  for t in aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
     printf 'bin %s\n' "$t" >"$dir/playbook-$1-$t"
   done
   (cd "$dir" && shasum -a 256 playbook-* >SHA256SUMS)
@@ -64,7 +64,7 @@ pbdoc_release() {
   local dir="$work/pbdoc-$1" t
   rm -rf "$dir"
   mkdir -p "$dir"
-  for t in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
+  for t in aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
     printf 'bin %s\n' "$t" >"$dir/playbook-$1-$t"
     [[ "$t" = "${2:-}" && "${3:-pbdoc}" = pbdoc ]] || printf 'pbdoc %s\n' "$t" >"$dir/pbdoc-$1-$t.tar.gz"
     [[ "$t" = "${2:-}" && "${3:-pbdoc}" = pbsync ]] || printf 'pbsync %s\n' "$t" >"$dir/pbsync-$1-$t.tar.gz"
@@ -183,7 +183,7 @@ mkdir -p "$work/b/partial"
 cp "$root/Formula/playbook.rb" "$work/b/partial/playbook.rb"
 dir="$(pbdoc_release 9.4.0 x86_64-unknown-linux-musl)"
 if ! DOWNLOAD_BASE="file://$dir" bash "$script" 9.4.0 "$work/b/partial/playbook.rb" >/dev/null 2>"$work/err" \
-  && grep -q 'pbdoc checksums for 3 of 4' "$work/err" \
+  && grep -q 'pbdoc checksums for 2 of 3' "$work/err" \
   && cmp -s "$root/Formula/playbook.rb" "$work/b/partial/playbook.rb"; then
   pass "a release with pbdoc for only some targets is refused and the formula is unchanged"
 else
@@ -194,7 +194,7 @@ mkdir -p "$work/b/partial-sync"
 cp "$root/Formula/playbook.rb" "$work/b/partial-sync/playbook.rb"
 dir="$(pbdoc_release 9.4.1 x86_64-unknown-linux-musl pbsync)"
 if ! DOWNLOAD_BASE="file://$dir" bash "$script" 9.4.1 "$work/b/partial-sync/playbook.rb" >/dev/null 2>"$work/err" \
-  && grep -q 'pbsync checksums for 3 of 4' "$work/err" \
+  && grep -q 'pbsync checksums for 2 of 3' "$work/err" \
   && cmp -s "$root/Formula/playbook.rb" "$work/b/partial-sync/playbook.rb"; then
   pass "a release with pbsync for only some targets is refused and the formula is unchanged"
 else
@@ -206,7 +206,7 @@ tool_release() {
   local dir="$work/tool-$1-$2" t
   rm -rf "$dir"
   mkdir -p "$dir"
-  for t in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
+  for t in aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
     printf 'archive %s\n' "$t" >"$dir/$1-$2-$t.tar.gz"
   done
   (cd "$dir" && shasum -a 256 -- *.tar.gz >SHA256SUMS)
@@ -219,6 +219,7 @@ dir="$(tool_release pbtop 9.7.0)"
 if DOWNLOAD_BASE="file://$dir" bash "$script" 9.7.0 "$pbtop" >/dev/null 2>"$work/err" \
   && grep -qx '    bin.install "pbtop"' "$pbtop" \
   && [[ "$(grep -c '/download/v9.7.0/pbtop-9.7.0-' "$pbtop")" -eq 4 ]] \
+  && [[ "$(grep -c 'depends_on arch: :arm64' "$pbtop")" -eq 1 ]] \
   && ! grep -q '0\{64\}' "$pbtop" \
   && ruby -c "$pbtop" >/dev/null; then
   pass "the pbtop formula is written from its template"
@@ -250,9 +251,9 @@ else
   fail "the aetop formula is written from its template with four archive urls"
 fi
 sums_ok=1
-for t in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
+for t in aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
   sha="$(awk -v f="aetop-9.8.0-$t.tar.gz" '$2 == f { print $1 }' "$dir/SHA256SUMS")"
-  grep -A1 "aetop-9.8.0-$t.tar.gz\"" "$aetop" | grep -qx "      sha256 \"$sha\"" || sums_ok=0
+  grep -A1 "aetop-9.8.0-$t.tar.gz\"" "$aetop" | grep -qE "^ +sha256 \"$sha\"$" || sums_ok=0
 done
 if [[ "$sums_ok" -eq 1 ]] \
   && grep -qxF '    regex(/^v(\d+(?:\.\d+)+)$/i)' "$aetop" \
@@ -279,10 +280,10 @@ else
   fail "a second aetop bump of the same release changes nothing"
 fi
 dir="$(tool_release aetop 9.8.1)"
-rm -f "$dir/aetop-9.8.1-x86_64-apple-darwin.tar.gz"
+rm -f "$dir/aetop-9.8.1-x86_64-unknown-linux-musl.tar.gz"
 (cd "$dir" && shasum -a 256 -- *.tar.gz >SHA256SUMS)
 if ! DOWNLOAD_BASE="file://$dir" bash "$script" 9.8.1 "$work/a/missing/aetop.rb" >/dev/null 2>"$work/err" \
-  && grep -q 'missing or malformed checksum for x86_64-apple-darwin' "$work/err" \
+  && grep -q 'missing or malformed checksum for x86_64-unknown-linux-musl' "$work/err" \
   && [[ ! -e "$work/a/missing/aetop.rb" ]]; then
   pass "an aetop release missing one target archive is refused and writes no file"
 else
