@@ -253,7 +253,7 @@ fi
 sums_ok=1
 for t in aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
   sha="$(awk -v f="aetop-9.8.0-$t.tar.gz" '$2 == f { print $1 }' "$dir/SHA256SUMS")"
-  grep -A1 "aetop-9.8.0-$t.tar.gz\"" "$aetop" | grep -qx "      sha256 \"$sha\"" || sums_ok=0
+  grep -A1 "aetop-9.8.0-$t.tar.gz\"" "$aetop" | grep -qE "^ +sha256 \"$sha\"$" || sums_ok=0
 done
 if [[ "$sums_ok" -eq 1 ]] \
   && grep -qxF '    regex(/^v(\d+(?:\.\d+)+)$/i)' "$aetop" \

@@ -12,17 +12,15 @@ class Playbook < Formula
   on_macos do
     depends_on arch: :arm64
 
-    if Hardware::CPU.arm?
-      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/playbook-0.45.0-aarch64-apple-darwin"
-      sha256 "5adc3dd75aa06b9e85bc27e8a8e417710f83c7505b042cba8c7efe6b17e78e34"
-      resource "pbdoc" do
-        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbdoc-0.45.0-aarch64-apple-darwin.tar.gz"
-        sha256 "91f528ac7f3b66676f4e9b18b6d873ef006220d74c0adbcdf8b5e3b7b7f2ec89"
-      end
-      resource "pbsync" do
-        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbsync-0.45.0-aarch64-apple-darwin.tar.gz"
-        sha256 "47eff1f766cbb5340cc0bda13f6253d9ecce86413c12f36a2e696d3985e08f01"
-      end
+    url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/playbook-0.45.0-aarch64-apple-darwin"
+    sha256 "5adc3dd75aa06b9e85bc27e8a8e417710f83c7505b042cba8c7efe6b17e78e34"
+    resource "pbdoc" do
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbdoc-0.45.0-aarch64-apple-darwin.tar.gz"
+      sha256 "91f528ac7f3b66676f4e9b18b6d873ef006220d74c0adbcdf8b5e3b7b7f2ec89"
+    end
+    resource "pbsync" do
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbsync-0.45.0-aarch64-apple-darwin.tar.gz"
+      sha256 "47eff1f766cbb5340cc0bda13f6253d9ecce86413c12f36a2e696d3985e08f01"
     end
   end
 
