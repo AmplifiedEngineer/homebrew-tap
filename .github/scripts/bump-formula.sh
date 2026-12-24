@@ -59,6 +59,9 @@ MARKETPLACE="amplifiedengineer/marketplace"
 # the next minor release after 0.41.0.
 LEGACY_PLUGIN_ID="playbook-hooks@pragmatic-engineer"
 targets=(aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
+# Brew readall needs a url for an Intel Mac too, so the macOS block repeats the
+# arm url under on_intel. depends_on arch: :arm64 refuses the install first.
+MACOS_URL_LINES=2
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "::error::refusing unexpected version '${version}'" >&2
@@ -111,22 +114,17 @@ write_template() {
     printf '  livecheck do\n    url :stable\n    strategy :github_releases\n    regex(/^%sv(\\d+(?:\\.\\d+)+)$/i)\n  end\n' "${prefix%v}"
     local os t_arm t_x
     for os in macos linux; do
-      if [[ "$os" = macos ]]; then t_arm=aarch64-apple-darwin; t_x=''
+      if [[ "$os" = macos ]]; then t_arm=aarch64-apple-darwin; t_x=aarch64-apple-darwin
       else t_arm=aarch64-unknown-linux-musl; t_x=x86_64-unknown-linux-musl; fi
-      printf '\n  on_%s do\n' "$os"
-      if [[ -z "$t_x" ]]; then
-        # Intel Macs have no release binary, so brew refuses them by name. The
-        # url stays unconditional because brew readall checks every arch.
-        printf '    depends_on arch: :arm64\n\n'
-        printf '    url "%s/%s-%s-%s%s"\n    sha256 "%s"\n' "$base" "$name" "$version" "$t_arm" "$suffix" "$zero"
+      if [[ "$os" = macos ]]; then
+        printf '\n  on_macos do\n    depends_on arch: :arm64\n\n    on_arm do\n'
       else
-        printf '    if Hardware::CPU.arm?\n'
-        printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_arm" "$suffix" "$zero"
-        printf '    else\n'
-        printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_x" "$suffix" "$zero"
-        printf '    end\n'
+        printf '\n  on_%s do\n    if Hardware::CPU.arm?\n' "$os"
       fi
-      printf '  end\n'
+      printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_arm" "$suffix" "$zero"
+      if [[ "$os" = macos ]]; then printf '    end\n\n    on_intel do\n'; else printf '    else\n'; fi
+      printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_x" "$suffix" "$zero"
+      printf '    end\n  end\n'
     done
     if [[ -n "${conflicts:-}" ]]; then
       printf '\n  conflicts_with "%s",\n' "$conflicts"
@@ -194,8 +192,8 @@ if [[ "$name" = playbook ]]; then
   done
   # Drop the helper parts first, so a re-run on any release leaves one clean copy.
   awk '
-    $0 ~ /^ +resource "(pbdoc|pbsync)" do$/ { skip = 1; match($0, /^ +/); close_line = substr($0, 1, RLENGTH) "end"; next }
-    skip { if ($0 == close_line) skip = 0; next }
+    $0 == "      resource \"pbdoc\" do" || $0 == "      resource \"pbsync\" do" { skip = 1; next }
+    skip { if ($0 == "      end") skip = 0; next }
     $0 == "    resource(\"pbdoc\").stage do" || $0 == "    resource(\"pbsync\").stage do" { skip_install = 1; next }
     skip_install { if ($0 == "    end") skip_install = 0; next }
     index($0, "/pbdoc --version") || index($0, "/pbsync --version") { next }
@@ -214,22 +212,19 @@ for i in "${!targets[@]}"; do
     exit 1
   fi
   # Rewrite the url line for this target, and the sha256 line that follows it.
-  # The macOS block holds one url at four spaces, the Linux blocks two at six.
-  ind="      "
-  [[ "$target" != *-apple-darwin ]] || ind="    "
-  awk -v target="$target" -v suffix="$suffix" -v ind="$ind" -v url="${ind}url \"${base}/${name}-${version}-${target}${suffix}\"" -v sha="${ind}sha256 \"${sha}\"" \
-    -v pbdoc_url="${ind}  url \"${base}/pbdoc-${version}-${target}.tar.gz\"" -v pbdoc_sha="${pbdoc_sha}" \
-    -v pbsync_url="${ind}  url \"${base}/pbsync-${version}-${target}.tar.gz\"" -v pbsync_sha="${pbsync_sha}" '
+  awk -v target="$target" -v suffix="$suffix" -v url="      url \"${base}/${name}-${version}-${target}${suffix}\"" -v sha="      sha256 \"${sha}\"" \
+    -v pbdoc_url="        url \"${base}/pbdoc-${version}-${target}.tar.gz\"" -v pbdoc_sha="${pbdoc_sha}" \
+    -v pbsync_url="        url \"${base}/pbsync-${version}-${target}.tar.gz\"" -v pbsync_sha="${pbsync_sha}" '
     $1 == "url" && index($0, "-" target suffix "\"") { print url; fix = 1; next }
     fix && $1 == "sha256" {
       print sha; fix = 0
       if (pbdoc_sha != "") {
-        print ind "resource \"pbdoc\" do"; print pbdoc_url
-        print ind "  sha256 \"" pbdoc_sha "\""; print ind "end"
+        print "      resource \"pbdoc\" do"; print pbdoc_url
+        print "        sha256 \"" pbdoc_sha "\""; print "      end"
       }
       if (pbsync_sha != "") {
-        print ind "resource \"pbsync\" do"; print pbsync_url
-        print ind "  sha256 \"" pbsync_sha "\""; print ind "end"
+        print "      resource \"pbsync\" do"; print pbsync_url
+        print "        sha256 \"" pbsync_sha "\""; print "      end"
       }
       next
     }
@@ -280,8 +275,9 @@ NOTES_LINE="      Release notes: https://github.com/amplifiedengineer/${repo}/re
 mv "${tmp}.new" "$tmp"
 
 rewritten="$(grep -c "/download/${tag}/${name}-${version}-" "$tmp" || true)"
-if [[ "$rewritten" -ne ${#targets[@]} ]]; then
-  echo "::error::expected ${#targets[@]} url lines for ${tag} after the rewrite, found ${rewritten}. The formula layout changed. Refusing to write." >&2
+expected_urls=$((${#targets[@]} + MACOS_URL_LINES - 1))
+if [[ "$rewritten" -ne "$expected_urls" ]]; then
+  echo "::error::expected ${expected_urls} url lines for ${tag} after the rewrite, found ${rewritten}. The formula layout changed. Refusing to write." >&2
   exit 1
 fi
 
@@ -316,8 +312,8 @@ if [[ -n "${pbdoc_shas[0]:-}" || -n "${pbsync_shas[0]:-}" ]]; then
     if [[ "$tool" = pbdoc ]]; then want="$has_pbdoc"; else want="$has_pbsync"; fi
     [[ "$want" -eq 1 ]] || continue
     tool_count="$(grep -c "/download/${tag}/${tool}-${version}-" "$tmp" || true)"
-    if [[ "$tool_count" -ne ${#targets[@]} ]] || ! grep -qxF "      bin.install \"${tool}\"" "$tmp"; then
-      echo "::error::expected ${#targets[@]} ${tool} resources and an install step for ${tag}, found ${tool_count}. The formula layout changed. Refusing to write." >&2
+    if [[ "$tool_count" -ne "$expected_urls" ]] || ! grep -qxF "      bin.install \"${tool}\"" "$tmp"; then
+      echo "::error::expected ${expected_urls} ${tool} resources and an install step for ${tag}, found ${tool_count}. The formula layout changed. Refusing to write." >&2
       exit 1
     fi
   done

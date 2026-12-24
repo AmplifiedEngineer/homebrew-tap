@@ -36,7 +36,7 @@ mkdir -p "$work/f"
 cp "$root/Formula/playbook.rb" "$work/f/playbook.rb"
 dir="$(release 9.0.0)"
 if DOWNLOAD_BASE="file://$dir" bash "$script" 9.0.0 "$work/f/playbook.rb" >/dev/null 2>"$work/err" \
-  && [[ "$(grep -c '/download/v9.0.0/playbook-9.0.0-' "$work/f/playbook.rb")" -eq 3 ]] \
+  && [[ "$(grep -c '/download/v9.0.0/playbook-9.0.0-' "$work/f/playbook.rb")" -eq 4 ]] \
   && [[ "$(grep -cxF "$notes" "$work/f/playbook.rb")" -eq 1 ]] \
   && ! grep -qi 'breaking' "$work/f/playbook.rb" \
   && ruby -c "$work/f/playbook.rb" >/dev/null; then
@@ -78,12 +78,12 @@ pbf="$work/b/playbook.rb"
 cp "$root/Formula/playbook.rb" "$pbf"
 dir="$(pbdoc_release 9.2.0)"
 if DOWNLOAD_BASE="file://$dir" bash "$script" 9.2.0 "$pbf" >/dev/null 2>"$work/err" \
-  && [[ "$(grep -c 'resource "pbdoc" do' "$pbf")" -eq 3 ]] \
-  && [[ "$(grep -c '/download/v9.2.0/pbdoc-9.2.0-.*\.tar\.gz"' "$pbf")" -eq 3 ]] \
-  && [[ "$(grep -c '/download/v9.2.0/playbook-9.2.0-' "$pbf")" -eq 3 ]] \
+  && [[ "$(grep -c 'resource "pbdoc" do' "$pbf")" -eq 4 ]] \
+  && [[ "$(grep -c '/download/v9.2.0/pbdoc-9.2.0-.*\.tar\.gz"' "$pbf")" -eq 4 ]] \
+  && [[ "$(grep -c '/download/v9.2.0/playbook-9.2.0-' "$pbf")" -eq 4 ]] \
   && grep -qx '      bin.install "pbdoc"' "$pbf" \
-  && [[ "$(grep -c 'resource "pbsync" do' "$pbf")" -eq 3 ]] \
-  && [[ "$(grep -c '/download/v9.2.0/pbsync-9.2.0-.*\.tar\.gz"' "$pbf")" -eq 3 ]] \
+  && [[ "$(grep -c 'resource "pbsync" do' "$pbf")" -eq 4 ]] \
+  && [[ "$(grep -c '/download/v9.2.0/pbsync-9.2.0-.*\.tar\.gz"' "$pbf")" -eq 4 ]] \
   && grep -qx '      bin.install "pbsync"' "$pbf" \
   && grep -qF '"#{bin}/pbsync --version"' "$pbf" \
   && ! grep -q '0\{64\}' "$pbf" \
@@ -172,7 +172,7 @@ if DOWNLOAD_BASE="file://$dir" bash "$script" 9.3.0 "$pbf" >/dev/null 2>"$work/e
   && grep -qF 'installs the `playbook` and `pbtop` commands.' "$pbf" \
   && ! grep -q 'playbook sync enable' "$pbf" \
   && [[ "$(grep -c '^  def caveats$' "$pbf")" -eq 1 ]] \
-  && [[ "$(grep -c '/download/v9.3.0/playbook-9.3.0-' "$pbf")" -eq 3 ]] \
+  && [[ "$(grep -c '/download/v9.3.0/playbook-9.3.0-' "$pbf")" -eq 4 ]] \
   && ruby -c "$pbf" >/dev/null; then
   pass "a bump to a release without pbdoc removes the pbdoc and pbsync parts"
 else
@@ -218,7 +218,7 @@ pbtop="$work/p/pbtop.rb"
 dir="$(tool_release pbtop 9.7.0)"
 if DOWNLOAD_BASE="file://$dir" bash "$script" 9.7.0 "$pbtop" >/dev/null 2>"$work/err" \
   && grep -qx '    bin.install "pbtop"' "$pbtop" \
-  && [[ "$(grep -c '/download/v9.7.0/pbtop-9.7.0-' "$pbtop")" -eq 3 ]] \
+  && [[ "$(grep -c '/download/v9.7.0/pbtop-9.7.0-' "$pbtop")" -eq 4 ]] \
   && [[ "$(grep -c 'depends_on arch: :arm64' "$pbtop")" -eq 1 ]] \
   && ! grep -q '0\{64\}' "$pbtop" \
   && ruby -c "$pbtop" >/dev/null; then
@@ -243,12 +243,12 @@ dir="$(tool_release aetop 9.8.0)"
 if DOWNLOAD_BASE="file://$dir" bash "$script" 9.8.0 "$aetop" >/dev/null 2>"$work/err" \
   && grep -qx 'class Aetop < Formula' "$aetop" \
   && grep -qx '    bin.install "aetop"' "$aetop" \
-  && [[ "$(grep -c '/amplifiedengineer/aetop/releases/download/v9.8.0/aetop-9.8.0-[a-z0-9_-]*\.tar\.gz"' "$aetop")" -eq 3 ]] \
+  && [[ "$(grep -c '/amplifiedengineer/aetop/releases/download/v9.8.0/aetop-9.8.0-[a-z0-9_-]*\.tar\.gz"' "$aetop")" -eq 4 ]] \
   && ! grep -q '0\{64\}' "$aetop" \
   && ruby -c "$aetop" >/dev/null; then
-  pass "the aetop formula is written from its template with three archive urls"
+  pass "the aetop formula is written from its template with four archive urls"
 else
-  fail "the aetop formula is written from its template with three archive urls"
+  fail "the aetop formula is written from its template with four archive urls"
 fi
 sums_ok=1
 for t in aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do

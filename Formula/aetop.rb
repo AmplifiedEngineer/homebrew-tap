@@ -12,8 +12,15 @@ class Aetop < Formula
   on_macos do
     depends_on arch: :arm64
 
-    url "https://github.com/amplifiedengineer/aetop/releases/download/v0.1.0/aetop-0.1.0-aarch64-apple-darwin.tar.gz"
-    sha256 "5361beb6b71e571ea1b3be3720e82a01f56105a13bfb3ff4fbd155018c34d7e7"
+    on_arm do
+      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.1.0/aetop-0.1.0-aarch64-apple-darwin.tar.gz"
+      sha256 "5361beb6b71e571ea1b3be3720e82a01f56105a13bfb3ff4fbd155018c34d7e7"
+    end
+
+    on_intel do
+      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.1.0/aetop-0.1.0-aarch64-apple-darwin.tar.gz"
+      sha256 "5361beb6b71e571ea1b3be3720e82a01f56105a13bfb3ff4fbd155018c34d7e7"
+    end
   end
 
   on_linux do

@@ -12,8 +12,15 @@ class Pbtop < Formula
   on_macos do
     depends_on arch: :arm64
 
-    url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbtop-0.45.0-aarch64-apple-darwin.tar.gz"
-    sha256 "97f68a0a2abfd3020466eec89da5df4c5cffa6099fed389da44ce416cc999801"
+    on_arm do
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbtop-0.45.0-aarch64-apple-darwin.tar.gz"
+      sha256 "97f68a0a2abfd3020466eec89da5df4c5cffa6099fed389da44ce416cc999801"
+    end
+
+    on_intel do
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbtop-0.45.0-aarch64-apple-darwin.tar.gz"
+      sha256 "97f68a0a2abfd3020466eec89da5df4c5cffa6099fed389da44ce416cc999801"
+    end
   end
 
   on_linux do
