@@ -96,7 +96,6 @@ jobs:
             brew test "amplifiedengineer/tap/${name}"
             case "$name" in
               pbtop) pbtop --version ;;
-              helios) helios --version ;;
               aetop) aetop --version ;;
             esac
             brew uninstall "amplifiedengineer/tap/${name}"
