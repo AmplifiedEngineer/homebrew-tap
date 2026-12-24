@@ -51,7 +51,7 @@ The workflows use only the built-in `GITHUB_TOKEN`. No secret is stored.
 
 ## aetop track
 
-aetop publishes its own releases in `amplifiedengineer/aetop`. A release uses the tag `vX.Y.Z`. It has one `aetop-<version>-<target>.tar.gz` asset per target, each holding the single `aetop` binary, and a `SHA256SUMS` asset. The four targets are `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl`.
+aetop publishes its own releases in `amplifiedengineer/aetop`. A release uses the tag `vX.Y.Z`. It has one `aetop-<version>-<target>.tar.gz` asset per target, each holding the single `aetop` binary, and a `SHA256SUMS` asset. The three targets are `aarch64-apple-darwin`, `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl`.
 
 The scheduled `release` workflow handles `aetop` like any other formula in its matrix, with these differences:
 

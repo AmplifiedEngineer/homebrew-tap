@@ -10,12 +10,11 @@ class Pbtop < Formula
   end
 
   on_macos do
+    depends_on arch: :arm64
+
     if Hardware::CPU.arm?
       url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbtop-0.45.0-aarch64-apple-darwin.tar.gz"
       sha256 "97f68a0a2abfd3020466eec89da5df4c5cffa6099fed389da44ce416cc999801"
-    else
-      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.45.0/pbtop-0.45.0-x86_64-apple-darwin.tar.gz"
-      sha256 "c122e6fc02cfa6fa07f32c57dca58392e3b7cb9fcf1781415950a54a7e00a3c3"
     end
   end
 

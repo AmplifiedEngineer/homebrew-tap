@@ -10,12 +10,11 @@ class Aetop < Formula
   end
 
   on_macos do
+    depends_on arch: :arm64
+
     if Hardware::CPU.arm?
       url "https://github.com/amplifiedengineer/aetop/releases/download/v0.1.0/aetop-0.1.0-aarch64-apple-darwin.tar.gz"
       sha256 "5361beb6b71e571ea1b3be3720e82a01f56105a13bfb3ff4fbd155018c34d7e7"
-    else
-      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.1.0/aetop-0.1.0-x86_64-apple-darwin.tar.gz"
-      sha256 "6c4525651ab459b9db79bd20177f5085954da723462ea75f83d7776a8f48ca78"
     end
   end
 

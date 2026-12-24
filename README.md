@@ -36,7 +36,7 @@ Each formula downloads the prebuilt binary that the `amplifiedengineer/playbook`
 
 The `aetop` formula does the same with the archives that the aetop release workflow builds and checksums. It downloads one `aetop-<version>-<target>.tar.gz` per target. Each holds the single `aetop` binary. The platforms are the same four as below.
 
-Platforms: macOS (Apple Silicon and Intel) and Linux (x86_64 and arm64, static musl builds). Windows is not a Homebrew target. Use `install.sh` or WSL.
+Platforms: macOS (Apple Silicon only) and Linux (x86_64 and arm64, static musl builds). Windows is not a Homebrew target. Use `install.sh` or WSL.
 
 ## Moved from the old tap
 

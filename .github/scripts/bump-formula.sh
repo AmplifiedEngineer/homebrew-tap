@@ -58,7 +58,7 @@ MARKETPLACE="amplifiedengineer/marketplace"
 # Remove LEGACY_PLUGIN_ID and its caveats line when the bump reaches 0.42.0,
 # the next minor release after 0.41.0.
 LEGACY_PLUGIN_ID="playbook-hooks@pragmatic-engineer"
-targets=(aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
+targets=(aarch64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "::error::refusing unexpected version '${version}'" >&2
@@ -111,12 +111,17 @@ write_template() {
     printf '  livecheck do\n    url :stable\n    strategy :github_releases\n    regex(/^%sv(\\d+(?:\\.\\d+)+)$/i)\n  end\n' "${prefix%v}"
     local os t_arm t_x
     for os in macos linux; do
-      if [[ "$os" = macos ]]; then t_arm=aarch64-apple-darwin; t_x=x86_64-apple-darwin
+      if [[ "$os" = macos ]]; then t_arm=aarch64-apple-darwin; t_x=''
       else t_arm=aarch64-unknown-linux-musl; t_x=x86_64-unknown-linux-musl; fi
-      printf '\n  on_%s do\n    if Hardware::CPU.arm?\n' "$os"
+      printf '\n  on_%s do\n' "$os"
+      # Intel Macs have no release binary, so brew refuses them by name.
+      if [[ -z "$t_x" ]]; then printf '    depends_on arch: :arm64\n\n'; fi
+      printf '    if Hardware::CPU.arm?\n'
       printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_arm" "$suffix" "$zero"
-      printf '    else\n'
-      printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_x" "$suffix" "$zero"
+      if [[ -n "$t_x" ]]; then
+        printf '    else\n'
+        printf '      url "%s/%s-%s-%s%s"\n      sha256 "%s"\n' "$base" "$name" "$version" "$t_x" "$suffix" "$zero"
+      fi
       printf '    end\n  end\n'
     done
     if [[ -n "${conflicts:-}" ]]; then
