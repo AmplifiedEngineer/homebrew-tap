@@ -17,7 +17,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - name: Check what changed
+        id: changes
+        uses: AmplifiedEngineer/workflows/ci/changes@06b118945b420c5065e79598c45f1cee1db84e5b # v0.3.0
+
   syntax:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Set up Homebrew
@@ -37,6 +51,8 @@ jobs:
   # Runs bump-formula.sh and latest-release.sh against local release folders
   # and a stub gh, then checks the style of the formulas a release writes.
   bump-script:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Set up Homebrew
@@ -57,6 +73,8 @@ jobs:
           brew test-bot --only-tap-syntax
 
   install:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     # Runs alongside syntax, not after it: the 65s style audit no longer sits
     # in front of the install legs. Both are still required checks.
     strategy:
