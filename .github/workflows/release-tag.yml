@@ -2,8 +2,8 @@ name: release-tag
 
 # The playbook release workflow opens release/vX.Y.Z here with the formulas of
 # playbook vX.Y.Z (ADR 0039 in amplifiedengineer/playbook). When that pull
-# request merges, this workflow tags the merge commit vX.Y.Z and publishes a
-# release that lists the formula versions. A bump/<formula>-vX.Y.Z pull request
+# request merges and CI is green on the merge commit, this workflow tags it
+# vX.Y.Z and publishes a release that lists the formula versions. A bump/<formula>-vX.Y.Z pull request
 # never matches, so an aetop bump is not tagged. Running it again keeps a tag
 # that points at the same commit and a release that exists.
 on:
@@ -25,7 +25,7 @@ jobs:
       && startsWith(github.event.pull_request.head.ref, 'release/v')
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 75
     # On the job, so only release runs queue here and a closed pull request
     # of another kind cannot cancel a pending one.
     concurrency:
@@ -34,6 +34,11 @@ jobs:
     permissions:
       contents: write # creates the tag and the release
     steps:
+      # GitHub refuses the tag until release-gate passed on the merge commit.
+      - uses: AmplifiedEngineer/workflows/ci/await-check@d9dac8093f9e8e6bc959db222c255e10840cc61c # v0.8.0
+        with:
+          sha: ${{ github.event.pull_request.merge_commit_sha }}
+
       - name: Check out the merge commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
