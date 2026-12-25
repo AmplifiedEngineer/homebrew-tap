@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   release:
+    name: release (${{ matrix.formula }})
     strategy:
       # One formula at a time: each bump branches from the current main.
       max-parallel: 1
@@ -31,9 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write
-      pull-requests: write
-      actions: write
+      contents: write # pushes the bump branch
+      pull-requests: write # opens the bump pull request
+      actions: write # starts the checks on the bump branch
     steps:
       - name: Check out the tap
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
