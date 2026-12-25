@@ -2,10 +2,10 @@
 # shellcheck disable=SC2016 # backticks in the caveats text are literal
 # Tests bump-formula.sh against release folders built here and read through
 # DOWNLOAD_BASE, so nothing touches the network. It checks the release notes
-# line in the caveats, the pbtop and aetop templates
+# line in the caveats, the aetop template
 # and latest-release.sh against a stub gh.
 # Usage: test-bump-formula.sh [--keep]
-# With --keep, Formula/pbtop.rb and a Formula/playbook.rb with pbdoc are left as a release writes it, so a style and
+# With --keep, a Formula/playbook.rb with pbdoc is left as a release writes it, so a style and
 # audit run can check it.
 set -euo pipefail
 
@@ -93,14 +93,13 @@ else
   fail "a bump with pbdoc archives writes one pbdoc resource per target and installs it"
 fi
 
-# The pbtop link and the conflict stay as they are, and the pbdoc step goes after the pb link.
-if grep -qx '    bin.install_symlink "playbook" => "pbtop"' "$pbf" \
-  && grep -q '^  conflicts_with "pbtop"' "$pbf" \
-  && grep -qF '"#{bin}/pbtop --version"' "$pbf" \
+# A bump drops the pbtop link, conflict and test, and the pbdoc step goes after the pb link.
+if ! grep -q 'pbtop' "$pbf" \
+  && ! awk 'NR > 1 && prev == "" && $0 == "" { found = 1 } { prev = $0 } END { exit !found }' "$pbf" \
   && [[ "$(grep -n 'install_symlink "playbook" => "pb"' "$pbf" | cut -d: -f1)" -lt "$(grep -n 'resource("pbdoc").stage' "$pbf" | cut -d: -f1)" ]]; then
-  pass "a bump keeps the pbtop link and the conflict and puts pbdoc after the pb link"
+  pass "a bump drops pbtop and puts pbdoc after the pb link"
 else
-  fail "a bump keeps the pbtop link and the conflict and puts pbdoc after the pb link"
+  fail "a bump drops pbtop and puts pbdoc after the pb link"
 fi
 
 # Running it again, and then on a release without pbdoc, leaves a valid formula.
@@ -119,7 +118,7 @@ caveats_ok() {
   local f="$1" block
   block="$(caveat_block "$f")"
   [[ "$(grep -c '^  def caveats$' "$f")" -eq 1 ]] \
-    && grep -qF 'installs the `playbook` and `pbtop` commands' <<<"$block" \
+    && grep -qF 'installs the `playbook` command' <<<"$block" \
     && grep -qF 'helpers `pbdoc` and `pbsync`' <<<"$block" \
     && grep -qF 'playbook sync enable' <<<"$block" \
     && grep -qF 'Run `playbook setup` once' <<<"$block" \
@@ -169,7 +168,7 @@ dir="$(release 9.3.0)"
 if DOWNLOAD_BASE="file://$dir" bash "$script" 9.3.0 "$pbf" >/dev/null 2>"$work/err" \
   && ! grep -q 'pbdoc' "$pbf" \
   && ! grep -q 'resource.*pbsync\|pbsync --version' "$pbf" \
-  && grep -qF 'installs the `playbook` and `pbtop` commands.' "$pbf" \
+  && grep -qF 'installs the `playbook` command.' "$pbf" \
   && ! grep -q 'playbook sync enable' "$pbf" \
   && [[ "$(grep -c '^  def caveats$' "$pbf")" -eq 1 ]] \
   && [[ "$(grep -c '/download/v9.3.0/playbook-9.3.0-' "$pbf")" -eq 4 ]] \
@@ -212,28 +211,6 @@ tool_release() {
   (cd "$dir" && shasum -a 256 -- *.tar.gz >SHA256SUMS)
   printf '%s' "$dir"
 }
-
-mkdir -p "$work/p"
-pbtop="$work/p/pbtop.rb"
-dir="$(tool_release pbtop 9.7.0)"
-if DOWNLOAD_BASE="file://$dir" bash "$script" 9.7.0 "$pbtop" >/dev/null 2>"$work/err" \
-  && grep -qx '    bin.install "pbtop"' "$pbtop" \
-  && [[ "$(grep -c '/download/v9.7.0/pbtop-9.7.0-' "$pbtop")" -eq 4 ]] \
-  && [[ "$(grep -c 'depends_on arch: :arm64' "$pbtop")" -eq 1 ]] \
-  && ! grep -q '0\{64\}' "$pbtop" \
-  && ruby -c "$pbtop" >/dev/null; then
-  pass "the pbtop formula is written from its template"
-else
-  fail "the pbtop formula is written from its template"
-fi
-if grep -q '^  conflicts_with "playbook",$' "$pbtop" \
-  && grep -q '^                because: ".*brew uninstall pbtop' "$pbtop" \
-  && [[ "$(grep -cxF "$notes" "$pbtop")" -eq 1 ]] \
-  && [[ "$(grep -A1 -xF "$notes" "$pbtop" | tail -n1)" = '    EOS' ]]; then
-  pass "the pbtop template conflicts with playbook and ends its caveats with the release notes line"
-else
-  fail "the pbtop template conflicts with playbook and ends its caveats with the release notes line"
-fi
 
 # The aetop formula is written from its template at its first release.
 aetop_notes='      Release notes: https://github.com/amplifiedengineer/aetop/releases/tag/v#{version}'
@@ -326,12 +303,6 @@ releases='[{"tagName":"v9.1.0","isDraft":false,"isPrerelease":false},
   {"tagName":"telemetry-v0.2.0","isDraft":false,"isPrerelease":false}]'
 lookup() { PATH="$work/bin:$PATH" GH_RELEASES="$releases" bash "$latest" "$1" 2>"$work/err"; }
 
-if [[ "$(GH_ASSETS_v9_1_0="playbook-9.1.0-x86_64-unknown-linux-musl" \
-  GH_ASSETS_v9_0_0="pbtop-9.0.0-x86_64-unknown-linux-musl.tar.gz" lookup pbtop)" = "playbook v 9.0.0" ]]; then
-  pass "pbtop skips a v release without its archive"
-else
-  fail "pbtop skips a v release without its archive"
-fi
 if [[ "$(lookup playbook)" = "playbook v 9.1.0" ]]; then
   pass "playbook takes the newest v release"
 else
@@ -351,9 +322,8 @@ else
 fi
 
 if [[ "${1:-}" = "--keep" ]]; then
-  cp "$pbtop" "$root/Formula/pbtop.rb"
   cp "$work/b/first.rb" "$root/Formula/playbook.rb"
-  printf 'Left Formula/pbtop.rb as a release writes it, for the style check.\n'
+  printf 'Left Formula/playbook.rb as a release writes it, for the style check.\n'
 fi
 
 if [[ "$failures" -ne 0 ]]; then

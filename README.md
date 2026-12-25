@@ -4,8 +4,7 @@ Homebrew tap for the [amplifiedengineer/playbook](https://github.com/amplifieden
 
 | Formula | Install | What it is |
 |---|---|---|
-| `playbook` | `brew install amplifiedengineer/tap/playbook` | The Claude Code plugin toolkit and its binary. It links `pbtop` to `playbook`. |
-| `pbtop` | `brew install amplifiedengineer/tap/pbtop` | The old token and cost dashboard. Replaced by `aetop`. It stays until the next `playbook` release. |
+| `playbook` | `brew install amplifiedengineer/tap/playbook` | The Claude Code plugin toolkit and its binary. |
 | `aetop` | `brew install amplifiedengineer/tap/aetop` | The terminal dashboard of Claude Code and Codex use, cost and plan limits. Use this one. |
 
 ## Install
@@ -14,15 +13,15 @@ Homebrew tap for the [amplifiedengineer/playbook](https://github.com/amplifieden
 brew install amplifiedengineer/tap/playbook
 ```
 
-Upgrade with `brew upgrade playbook`. The formula links `pbtop` to `playbook`, so one upgrade updates both and you do not install `pbtop` separately.
+Upgrade with `brew upgrade playbook`.
 
-The `pbtop` formula is for a machine without `playbook`, and the two formulas conflict because both own the `pbtop` file. If you installed `pbtop` before, run `brew uninstall pbtop` once, then `brew reinstall playbook`. Homebrew refuses to upgrade `playbook` while the old `pbtop` is installed, and its message names that command.
+playbook 0.46.0 removed `pbtop` and its formula. Use `aetop` for the dashboard. If the old `pbtop` formula is still installed, run `brew uninstall pbtop`.
 
 ## Trust the tap
 
 Homebrew 6.0.0 and later asks you to trust non-official taps. Installing a fully qualified name, as above, trusts only that formula.
 
-The install records that trust, so a later `brew upgrade playbook` works by short name. Without it, Homebrew stops with `Refusing to load formula ... from untrusted tap` and names the command to run. To install by short name without the full name first, run `brew tap amplifiedengineer/tap`, then `brew trust --formula amplifiedengineer/tap/playbook`. For `pbtop`, trust `amplifiedengineer/tap/pbtop`. For `aetop`, trust `amplifiedengineer/tap/aetop`.
+The install records that trust, so a later `brew upgrade playbook` works by short name. Without it, Homebrew stops with `Refusing to load formula ... from untrusted tap` and names the command to run. To install by short name without the full name first, run `brew tap amplifiedengineer/tap`, then `brew trust --formula amplifiedengineer/tap/playbook`. For `aetop`, trust `amplifiedengineer/tap/aetop`.
 
 The broader option is `brew trust amplifiedengineer/tap`. It covers every current and future formula in the tap.
 
@@ -61,7 +60,7 @@ brew update
 
 ## Keeping the formulas current
 
-A release of `amplifiedengineer/playbook` opens a pull request here that updates `playbook` and `pbtop` together. A scheduled workflow is the fallback. aetop has its own releases. The scheduled workflow opens a `bump/aetop-v<version>` pull request for each one. The `playbook` formula also installs `pbdoc` and `pbsync` into the same `bin` from per-target `pbdoc-<version>-<target>.tar.gz` and `pbsync-<version>-<target>.tar.gz` resources when the release lists all four of each. Do not edit URLs or checksums by hand. See [docs/release-automation.md](docs/release-automation.md).
+A release of `amplifiedengineer/playbook` opens a pull request here that updates `playbook`. A scheduled workflow is the fallback. aetop has its own releases. The scheduled workflow opens a `bump/aetop-v<version>` pull request for each one. The `playbook` formula also installs `pbdoc` and `pbsync` into the same `bin` from per-target `pbdoc-<version>-<target>.tar.gz` and `pbsync-<version>-<target>.tar.gz` resources when the release lists all four of each. Do not edit URLs or checksums by hand. See [docs/release-automation.md](docs/release-automation.md).
 
 ## Security
 
