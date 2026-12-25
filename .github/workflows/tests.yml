@@ -64,7 +64,7 @@ jobs:
           persist-credentials: false
 
       # The cleanup removes files git does not track, so the test runs after
-      # it and leaves the formulas a release writes, Formula/pbtop.rb included.
+      # it and leaves the formula a release writes.
       - name: Test bump-formula.sh and style check what it writes
         run: |
           brew test-bot --only-cleanup-before
@@ -118,7 +118,6 @@ jobs:
             brew install --verbose "amplifiedengineer/tap/${name}"
             brew test "amplifiedengineer/tap/${name}"
             case "$name" in
-              pbtop) pbtop --version ;;
               aetop) aetop --version ;;
             esac
             brew uninstall "amplifiedengineer/tap/${name}"

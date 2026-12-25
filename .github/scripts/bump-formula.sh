@@ -3,7 +3,6 @@
 # Update a formula to a release of the repo it installs from.
 # The formula name picks the release asset suffix and the default source:
 #   playbook            amplifiedengineer/playbook, tags vX.Y.Z       raw binary
-#   pbtop               amplifiedengineer/playbook, tags vX.Y.Z       .tar.gz holding pbtop alone
 #   aetop               amplifiedengineer/aetop, tags vX.Y.Z          .tar.gz holding aetop alone
 # Since playbook 0.34.0 one v release ships every tool.
 # aetop has its own releases. Its asset is aetop-<version>-<target>.tar.gz.
@@ -29,12 +28,6 @@ formula="${2:-Formula/playbook.rb}"
 name="$(basename "$formula" .rb)"
 case "$name" in
   playbook) repo="playbook"; prefix="v"; suffix="" ;;
-  pbtop)
-    repo="playbook"; prefix="v"; suffix=".tar.gz"
-    class_name="Pbtop"; alias_bin=""
-    conflicts="playbook"
-    desc="Terminal dashboard of Claude Code token use and cost"
-    ;;
   aetop)
     repo="aetop"; prefix="v"; suffix=".tar.gz"
     class_name="Aetop"; alias_bin=""
@@ -76,8 +69,8 @@ playbook_caveats() {
   elif [[ "$2" -eq 1 ]]; then helpers='the helper `pbsync`'
   fi
   printf '  def caveats\n    <<~EOS\n'
-  printf '      This formula installs the `playbook` and `pbtop` commands. `pb` is a short\n'
-  printf '      alias for `playbook`.\n'
+  printf '      This formula installs the `playbook` command. `pb` is a short alias for\n'
+  printf '      `playbook`.\n'
   if [[ -n "$helpers" ]]; then
     printf '      It also installs %s, which `playbook` calls for you.\n' "$helpers"
   fi
@@ -93,9 +86,6 @@ playbook_caveats() {
   printf '      `claude plugin uninstall %s` first.\n' "$LEGACY_PLUGIN_ID"
   printf '      Start sessions with `playbook cc` or `playbook ccd`. `pb cc` and `pb ccd`\n'
   printf '      work too.\n'
-  printf '      `pbtop` is a link to `playbook` too. It opens the usage dashboard and always has\n'
-  printf '      the version of `playbook`, so `brew upgrade playbook` updates both. If the separate\n'
-  printf '      `pbtop` formula is installed, run `brew uninstall pbtop`, then `brew reinstall playbook`.\n'
   printf '      Installing never edits your Claude Code settings. Upgrade with `brew upgrade playbook`.\n'
   printf '      Release notes: https://github.com/amplifiedengineer/%s/releases/tag/%s#{version}\n' "$repo" "$prefix"
   printf '    EOS\n  end\n'
@@ -190,6 +180,17 @@ if [[ "$name" = playbook ]]; then
     fi
     if [[ "$tool" = pbdoc ]]; then pbdoc_shas=("${shas[@]}"); else pbsync_shas=("${shas[@]}"); fi
   done
+  # Playbook 0.46.0 removed pbtop, so the formula no longer links, conflicts
+  # with or tests it.
+  awk '
+    $0 == "  conflicts_with \"pbtop\"," { skip_because = 1; next }
+    skip_because { skip_because = 0; if (index($0, "because:")) { eat_blank = 1; next } }
+    eat_blank { eat_blank = 0; if ($0 == "") next }
+    $0 == "    bin.install_symlink \"playbook\" => \"pbtop\"" { next }
+    index($0, "/pbtop --version") { next }
+    { print }
+  ' "$tmp" >"${tmp}.new"
+  mv "${tmp}.new" "$tmp"
   # Drop the helper parts first, so a re-run on any release leaves one clean copy.
   awk '
     $0 == "      resource \"pbdoc\" do" || $0 == "      resource \"pbsync\" do" { skip = 1; next }

@@ -2,7 +2,6 @@
 # Print the latest published release for a formula as "<repo> <tag-prefix> <version>".
 # Releases come from amplifiedengineer/playbook:
 #   playbook            v            the raw binary
-#   pbtop               v            from the first v release that carries its archive
 # aetop has its own repo, amplifiedengineer/aetop:
 #   aetop               v            from the first v release that carries its archive
 # Since playbook 0.34.0 one v release ships every tool (ADR 0038 in
@@ -17,7 +16,6 @@ set -euo pipefail
 formula="${1:?usage: latest-release.sh <formula>}"
 case "$formula" in
   playbook) candidates=("playbook v -") ;;
-  pbtop) candidates=("playbook v asset") ;;
   aetop) candidates=("aetop v asset") ;;
   *)
     echo "::error::no release mapping for formula '${formula}'" >&2
