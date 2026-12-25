@@ -13,29 +13,32 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # A push to main always finishes, so main always has a full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
+    name: changes
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # lists the changed files
     outputs:
       run: ${{ steps.changes.outputs.run }}
     steps:
       - name: Check what changed
         id: changes
-        uses: AmplifiedEngineer/workflows/ci/changes@06b118945b420c5065e79598c45f1cee1db84e5b # v0.3.0
+        uses: AmplifiedEngineer/workflows/ci/changes@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
 
   syntax:
+    name: syntax
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Set up Homebrew
-        uses: Homebrew/actions/setup-homebrew@9ffcbcc2c89631400988e8d4b1e3ac17dbbe3fe9 # main
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
 
       - name: Check out the tap
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,12 +54,13 @@ jobs:
   # Runs bump-formula.sh and latest-release.sh against local release folders
   # and a stub gh, then checks the style of the formulas a release writes.
   bump-script:
+    name: bump-script
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Set up Homebrew
-        uses: Homebrew/actions/setup-homebrew@9ffcbcc2c89631400988e8d4b1e3ac17dbbe3fe9 # main
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
 
       - name: Check out the tap
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,29 +77,25 @@ jobs:
           brew test-bot --only-tap-syntax
 
   install:
+    name: install (${{ matrix.os }})
     needs: changes
-    # Runs alongside syntax, not after it: the 65s style audit no longer sits
-    # in front of the install legs. Both are still required checks.
+    if: needs.changes.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
-    # A docs-only change skips the steps, not the job, so the matrix check names still
-    # report. The macOS leg then runs on Linux to avoid waiting for a scarce runner.
-    runs-on: ${{ (needs.changes.outputs.run != 'true' && matrix.os == 'macos-latest') && 'ubuntu-latest' || matrix.os }}
-    steps:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps: &install-steps
       - name: Set up Homebrew
-        if: needs.changes.outputs.run == 'true'
-        uses: Homebrew/actions/setup-homebrew@9ffcbcc2c89631400988e8d4b1e3ac17dbbe3fe9 # main
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
 
       - name: Check out the tap
-        if: needs.changes.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Link the checkout as the tap
-        if: needs.changes.outputs.run == 'true'
         run: |
           tap_dir="$(brew --repository)/Library/Taps/amplifiedengineer"
           mkdir -p "$tap_dir"
@@ -103,7 +103,6 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$tap_dir/homebrew-tap"
 
       - name: Audit, install and test every formula
-        if: needs.changes.outputs.run == 'true'
         run: |
           set -euo pipefail
           # A disabled or deprecated formula is only audited, since it is on
@@ -122,3 +121,47 @@ jobs:
             esac
             brew uninstall "amplifiedengineer/tap/${name}"
           done
+
+  # Apart from the Linux jobs, so that a missing macOS runner does not block a merge.
+  install-macos:
+    name: install (macos-latest)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps: *install-steps
+
+  zizmor:
+    name: zizmor
+    permissions:
+      contents: read
+    uses: AmplifiedEngineer/workflows/.github/workflows/zizmor.yml@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+
+  # Users install from main, so a merge is a release and needs the Linux builds.
+  # Both gates need always(): a failed job would skip them, and GitHub counts a
+  # skipped check as passed.
+  pr-gate:
+    name: pr-gate
+    if: always()
+    needs: [changes, zizmor, syntax, bump-script, install]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: AmplifiedEngineer/workflows/ci/gate@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+        with:
+          needs: ${{ toJSON(needs) }}
+          allow-skipped: "true"
+
+  release-gate:
+    name: ${{ github.ref == 'refs/heads/main' && 'release-gate' || 'release-gate (preview)' }}
+    if: always()
+    needs: [changes, zizmor, syntax, bump-script, install, install-macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: AmplifiedEngineer/workflows/ci/gate@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+        with:
+          needs: ${{ toJSON(needs) }}
+          allow-skipped: ${{ github.ref != 'refs/heads/main' }}

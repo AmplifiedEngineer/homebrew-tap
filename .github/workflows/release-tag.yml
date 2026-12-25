@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   tag:
+    name: tag
     # Only a merged pull request from the app, on a release branch of this
     # repository.
     if: >-
@@ -31,7 +32,7 @@ jobs:
       group: release-tag
       cancel-in-progress: false
     permissions:
-      contents: write
+      contents: write # creates the tag and the release
     steps:
       - name: Check out the merge commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
