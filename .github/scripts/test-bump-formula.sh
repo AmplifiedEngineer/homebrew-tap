@@ -323,6 +323,8 @@ fi
 
 if [[ "${1:-}" = "--keep" ]]; then
   cp "$work/b/first.rb" "$root/Formula/playbook.rb"
+  # The playbook release deletes pbtop.rb in the same pull request.
+  rm -f "$root/Formula/pbtop.rb"
   printf 'Left Formula/playbook.rb as a release writes it, for the style check.\n'
 fi
 
