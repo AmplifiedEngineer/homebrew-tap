@@ -30,11 +30,14 @@ jobs:
         # release pull request, so it takes the bump branch path below.
         formula: [playbook, aetop]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Holds the credentials of the igorjs app.
+    environment:
+      name: cicd
+      deployment: false
+    timeout-minutes: 15
     permissions:
-      contents: write # pushes the bump branch
-      pull-requests: write # opens the bump pull request
-      actions: write # starts the checks on the bump branch
+      contents: read
+      pull-requests: read # looks for an open release pull request
     steps:
       - name: Check out the tap
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,10 +120,21 @@ jobs:
         run: |
           .github/scripts/bump-formula.sh "$VERSION" "Formula/${FORMULA}.rb"
 
-      - name: Open, check and merge the bump pull request
+      # GitHub starts no checks for a pull request that the workflow token opens.
+      - name: Create the app token
+        if: steps.release.outputs.outdated == 'true'
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open the bump pull request and turn on auto-merge
         if: steps.release.outputs.outdated == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           REPO: ${{ github.repository }}
           VERSION: ${{ steps.release.outputs.latest }}
           FORMULA: ${{ matrix.formula }}
@@ -130,13 +144,13 @@ jobs:
           branch="bump/${FORMULA}-v${VERSION}"
           title="chore(deps): bump ${FORMULA} to ${VERSION}"
 
-          # A bump pull request that is still open is left alone: the run
-          # that opened it, or a person, finishes it. Without this, a release
+          # A bump pull request that is still open is left alone: it waits for
+          # its checks, or for a person. Without this, a release
           # whose tests keep failing would close and reopen its pull request
           # on every scheduled run.
           open_pr="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number // empty')"
           if [ -n "$open_pr" ]; then
-            echo "::warning::pull request #${open_pr} for ${branch} is still open. Leaving it for a person or the next run after it closes."
+            echo "::warning::pull request #${open_pr} for ${branch} is still open. Leaving it alone."
             exit 0
           fi
 
@@ -167,38 +181,10 @@ jobs:
 
           pr="$(gh api -X POST "repos/${REPO}/pulls" \
             -f "title=${title}" -f "head=${branch}" -f base=main \
-            -f "body=Automated bump of the ${FORMULA} pin to ${VERSION}, with URLs and checksums from the release SHA256SUMS. Squash merged once the checks pass." \
+            -f "body=Automated bump of the ${FORMULA} pin to ${VERSION}, with URLs and checksums from the release SHA256SUMS. It merges once the checks pass." \
             --jq .number)"
           echo "Opened pull request #${pr}."
 
-          # GITHUB_TOKEN pull requests get their checks run held at action_required.
-          run_id=""
-          for _ in $(seq 1 36); do
-            run_id="$(gh run list --repo "$REPO" --workflow tests.yml --branch "$branch" --event pull_request \
-              --json databaseId,headSha --jq "map(select(.headSha == \"${oid}\")) | first | .databaseId // empty")"
-            [ -n "$run_id" ] && break
-            sleep 5
-          done
-          if [ -z "$run_id" ]; then
-            echo "::error::the pull request checks run did not appear." >&2
-            exit 1
-          fi
-          echo "Checks run: https://github.com/${REPO}/actions/runs/${run_id}"
-          if [ "$(gh api "repos/${REPO}/actions/runs/${run_id}" --jq .conclusion)" = "action_required" ]; then
-            gh api -X POST "repos/${REPO}/actions/runs/${run_id}/approve" >/dev/null
-            echo "Approved the checks run."
-          fi
-          gh run watch "$run_id" --repo "$REPO" --exit-status --interval 20
-
-          # The ruleset can lag the finished run and answer 405, so retry.
-          for attempt in $(seq 1 20); do
-            if gh api -X PUT "repos/${REPO}/pulls/${pr}/merge" \
-              -f merge_method=squash -f "commit_title=${title} (#${pr})" -f commit_message= >/dev/null; then
-              echo "Merged pull request #${pr}."
-              exit 0
-            fi
-            echo "Merge attempt ${attempt} was refused, retrying in 15s."
-            sleep 15
-          done
-          echo "::error::the pull request could not be merged." >&2
-          exit 1
+          # A failed check leaves the pull request open for a person.
+          gh pr merge "$pr" --repo "$REPO" --auto
+          echo "It merges when the required checks pass."
