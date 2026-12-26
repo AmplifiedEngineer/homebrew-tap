@@ -13,23 +13,23 @@ class Aetop < Formula
     depends_on arch: :arm64
 
     on_arm do
-      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.0/aetop-0.2.0-aarch64-apple-darwin.tar.gz"
-      sha256 "90f053185b8b6ea50cd0df9bb38660864f080e4bb80a39db196e0c954fc1442d"
+      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.1/aetop-0.2.1-aarch64-apple-darwin.tar.gz"
+      sha256 "cc9d71835dafeab0bdf6ca758b2a333dd52d3d269232f9ac24d9e240f29f66e1"
     end
 
     on_intel do
-      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.0/aetop-0.2.0-aarch64-apple-darwin.tar.gz"
-      sha256 "90f053185b8b6ea50cd0df9bb38660864f080e4bb80a39db196e0c954fc1442d"
+      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.1/aetop-0.2.1-aarch64-apple-darwin.tar.gz"
+      sha256 "cc9d71835dafeab0bdf6ca758b2a333dd52d3d269232f9ac24d9e240f29f66e1"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.0/aetop-0.2.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "de73cc906b81ac1b1502ab16ddb8222568f45aa148ea45e43f65a98894fca777"
+      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.1/aetop-0.2.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "4e841236e306d697569d75711897efb71c328204632ef8ff17dd3e7b018309ae"
     else
-      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.0/aetop-0.2.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "3a5e36ab3769c715eaeb53536d907fccd2eaccc1bf91ac18d175de61a008c61c"
+      url "https://github.com/amplifiedengineer/aetop/releases/download/v0.2.1/aetop-0.2.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "dae16c510545c565a2f595749bbe2d7ea217e748d8a807b6893336eaa3152577"
     end
   end
 
