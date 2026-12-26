@@ -1,5 +1,5 @@
 class Aetop < Formula
-  desc "Terminal dashboard of Claude Code and Codex token use and cost"
+  desc "AE Agent Budget Dashboard: Claude Code and Codex token use and cost"
   homepage "https://github.com/amplifiedengineer/aetop"
   license "Apache-2.0"
 

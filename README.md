@@ -1,11 +1,11 @@
 # homebrew-tap
 
-Homebrew tap for the [amplifiedengineer/playbook](https://github.com/amplifiedengineer/playbook) toolkit and for [aetop](https://github.com/amplifiedengineer/aetop), a terminal dashboard of Claude Code and Codex use.
+Homebrew tap for the [amplifiedengineer/playbook](https://github.com/amplifiedengineer/playbook) toolkit and for [AE Agent Budget Dashboard](https://github.com/amplifiedengineer/aetop) (`aetop`), a terminal dashboard of Claude Code and Codex use.
 
 | Formula | Install | What it is |
 |---|---|---|
 | `playbook` | `brew install amplifiedengineer/tap/playbook` | The Claude Code plugin toolkit and its binary. |
-| `aetop` | `brew install amplifiedengineer/tap/aetop` | The terminal dashboard of Claude Code and Codex use, cost and plan limits. Use this one. |
+| `aetop` | `brew install amplifiedengineer/tap/aetop` | AE Agent Budget Dashboard: the terminal dashboard of Claude Code and Codex use, cost and plan limits. Use this one. |
 
 ## Install
 
