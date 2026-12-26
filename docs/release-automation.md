@@ -15,7 +15,7 @@ Each `v` release of `amplifiedengineer/playbook` updates the `playbook` formula.
 
 1. The playbook release workflow opens a `release/vX.Y.Z` pull request here.
 2. It updates both formulas with `.github/scripts/bump-formula.sh` and turns on auto-merge.
-3. When the pull request merges, the `release-tag` workflow waits for `release-gate` on the merge commit and tags it `vX.Y.Z`. GitHub refuses the tag while CI is red.
+3. When the pull request merges, the `release-tag` workflow tags the merge commit `vX.Y.Z`.
 4. It then publishes a release that lists the formula versions.
 
 The `release-tag` workflow acts only on a merged pull request that meets all of these:
@@ -42,7 +42,7 @@ For each formula (`playbook`, then `aetop`, one at a time) the job does this:
 3. Stops if the playbook release path owns the update (`playbook` only). That is the case while the `release/vX.Y.Z` pull request is open. A run that was not started by hand also waits for the first hour after the release.
 4. Rewrites the URLs and checksums from that release's `SHA256SUMS`. `bump-formula.sh` refuses to write a formula when a checksum is missing.
 5. Commits to a `bump/<formula>-v<version>` branch through the GitHub API, so GitHub signs the commit.
-6. Opens a pull request as the `igorjs` app and turns on auto-merge. The merge queue merges it when `pr-gate` passes. A red pull request stays open.
+6. Opens a pull request as the `igorjs` app and turns on auto-merge. The merge queue merges it when the CLA and DCO checks pass. A pull request with a failed check stays open.
 
 An open bump pull request is left alone by later runs.
 
@@ -68,15 +68,9 @@ The caveats of each formula end with one line that links the release notes of th
 
 The `aetop` formula gets its caveats from its template at the first release. Later bumps keep that text and rewrite only the release notes line.
 
-## Tests
+## Checks
 
-The `tests` workflow runs on every push to `main`, every pull request, each night, and by hand. Its main jobs:
-
-- `syntax`: `brew test-bot --only-tap-syntax`.
-- `bump-script`: runs `.github/scripts/test-bump-formula.sh`, then a style check of the `playbook` formula a release writes.
-- `install`: `brew audit --strict --online`, `brew install` and `brew test` on Linux (arm64 and x86_64) and macOS (arm64). The macOS job does not block a merge, and it does block a release tag.
-
-The `install` job also runs `aetop --version` after the test. A disabled or deprecated formula is only audited. Bottles are not built, because the formulas install prebuilt binaries.
+This repository runs no build or install tests. A pull request needs only the CLA and DCO checks. Each release is installed and checked where it is built: the release workflow of `amplifiedengineer/playbook` installs playbook from this tap, and the one of `amplifiedengineer/aetop` verifies the published archives.
 
 ## If a formula is behind
 
