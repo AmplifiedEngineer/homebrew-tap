@@ -31,7 +31,7 @@ case "$name" in
   aetop)
     repo="aetop"; prefix="v"; suffix=".tar.gz"
     class_name="Aetop"; alias_bin=""
-    desc="Terminal dashboard of Claude Code and Codex token use and cost"
+    desc="AE Agent Budget Dashboard: Claude Code and Codex token use and cost"
     ;;
   *)
     echo "::error::no release mapping for formula '${name}'" >&2
