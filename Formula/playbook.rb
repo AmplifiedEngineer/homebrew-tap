@@ -13,38 +13,38 @@ class Playbook < Formula
     depends_on arch: :arm64
 
     on_arm do
-      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/playbook-0.46.0-aarch64-apple-darwin"
-      sha256 "b409eba8356bb4a3fd25130984db52c47c4c90f85a007dcaaecb910738e4095a"
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/playbook-0.46.1-aarch64-apple-darwin"
+      sha256 "bd87b6e990b540090f7580e7b499bfd1195bf735dda6317d3e1b07b959e220a4"
       resource "pbdoc" do
-        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/pbdoc-0.46.0-aarch64-apple-darwin.tar.gz"
-        sha256 "68800b333a46519efe822d0ec0095d4d2b082d56faafb32c072fe324aa44c7c2"
+        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/pbdoc-0.46.1-aarch64-apple-darwin.tar.gz"
+        sha256 "320615a0cfe49d272e3867e0e5a0d2e55fbacf2f18eebda9c03028b79f27a6ae"
       end
     end
 
     on_intel do
-      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/playbook-0.46.0-aarch64-apple-darwin"
-      sha256 "b409eba8356bb4a3fd25130984db52c47c4c90f85a007dcaaecb910738e4095a"
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/playbook-0.46.1-aarch64-apple-darwin"
+      sha256 "bd87b6e990b540090f7580e7b499bfd1195bf735dda6317d3e1b07b959e220a4"
       resource "pbdoc" do
-        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/pbdoc-0.46.0-aarch64-apple-darwin.tar.gz"
-        sha256 "68800b333a46519efe822d0ec0095d4d2b082d56faafb32c072fe324aa44c7c2"
+        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/pbdoc-0.46.1-aarch64-apple-darwin.tar.gz"
+        sha256 "320615a0cfe49d272e3867e0e5a0d2e55fbacf2f18eebda9c03028b79f27a6ae"
       end
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/playbook-0.46.0-aarch64-unknown-linux-musl"
-      sha256 "1a1ae421233327d1e05247cf4af028059fc3808eaf4eb8da1c388f3fcaa52be4"
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/playbook-0.46.1-aarch64-unknown-linux-musl"
+      sha256 "6f4487b1dcb94f2e55d22ef8fab3aa64447a321ce94bcdabee51fc7bb28a1fbb"
       resource "pbdoc" do
-        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/pbdoc-0.46.0-aarch64-unknown-linux-musl.tar.gz"
-        sha256 "345c76a2630575d9e3c61a0efd82c1720ee398b5b2f986d7a0aa291119353027"
+        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/pbdoc-0.46.1-aarch64-unknown-linux-musl.tar.gz"
+        sha256 "d01d67f29918ef917706ab7314642f30e5487e1926cd3fb8c3bbd52825e21209"
       end
     else
-      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/playbook-0.46.0-x86_64-unknown-linux-musl"
-      sha256 "63858f13329342161bc7a56bcfd306a06318563cebc051711ee3a820f4485397"
+      url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/playbook-0.46.1-x86_64-unknown-linux-musl"
+      sha256 "a5aca2b21324adfac909829921f3b7f1455d8a868cae8e2979c081e1a6e5a8c3"
       resource "pbdoc" do
-        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.0/pbdoc-0.46.0-x86_64-unknown-linux-musl.tar.gz"
-        sha256 "93a633a3d1b17c0b9f0cd1f3595a96c6307b055770766b2fab6b84245bce2a94"
+        url "https://github.com/amplifiedengineer/playbook/releases/download/v0.46.1/pbdoc-0.46.1-x86_64-unknown-linux-musl.tar.gz"
+        sha256 "a1b5aa6a0676d6403c7157482fb796f7d20aa1d37e830afac0395a577d8a5e9d"
       end
     end
   end
